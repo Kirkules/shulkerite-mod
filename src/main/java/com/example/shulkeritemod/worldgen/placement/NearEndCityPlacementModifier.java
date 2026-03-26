@@ -24,7 +24,7 @@ public class NearEndCityPlacementModifier extends PlacementModifier {
     public static final NearEndCityPlacementModifier INSTANCE = new NearEndCityPlacementModifier();
     public static final MapCodec<NearEndCityPlacementModifier> CODEC = MapCodec.unit(INSTANCE);
 
-    private static final int CHUNK_RADIUS = 5;
+    private static final int CHUNK_RADIUS = 1;
 
     private NearEndCityPlacementModifier() {}
 
@@ -48,7 +48,11 @@ public class NearEndCityPlacementModifier extends PlacementModifier {
                 if (chunk != null) {
                     StructureStart start = chunk.getStartForStructure(endCity);
                     if (start != null && start.isValid()) {
-                        return Stream.of(pos);
+                        // Keep X/Z from the pipeline (in_square gave us a position
+                        // within the current chunk), but override Y to be 2–5 blocks
+                        // below the nearest End City's structure base.
+                        int targetY = start.getBoundingBox().minY() - random.nextInt(4) - 2;
+                        return Stream.of(new BlockPos(pos.getX(), targetY, pos.getZ()));
                     }
                 }
             }

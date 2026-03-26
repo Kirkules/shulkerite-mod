@@ -48,7 +48,16 @@ public class ExactEndCityPlacementModifier extends PlacementModifier {
         if (chunk != null) {
             StructureStart start = chunk.getStartForStructure(endCity);
             if (start != null && start.isValid()) {
-                return Stream.of(pos);
+                // Override X/Z to be within 3 blocks of the End City's chunk centre,
+                // keeping Y from the height_range modifier.
+                int baseX = start.getChunkPos().getMiddleBlockX();
+                int baseZ = start.getChunkPos().getMiddleBlockZ();
+                int offsetX = random.nextInt(7) - 3;  // [-3, 3]
+                int offsetZ = random.nextInt(7) - 3;
+                // Place 2–5 blocks below the structure's lowest bounding-box Y
+                // (the base of the End City sits on End Stone, so minY ≈ surface + 1)
+                int targetY = start.getBoundingBox().minY() - random.nextInt(4) - 2;
+                return Stream.of(new BlockPos(baseX + offsetX, targetY, baseZ + offsetZ));
             }
         }
         return Stream.empty();
