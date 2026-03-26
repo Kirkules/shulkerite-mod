@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "shulkeritemod:item/crushed_shulkerite_crystal"
+  }
+}

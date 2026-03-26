@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_end",
+  "features": [
+    "shulkeritemod:shulkerite_ore_base",
+    "shulkeritemod:shulkerite_ore"
+  ],
+  "step": "underground_ores"
+}

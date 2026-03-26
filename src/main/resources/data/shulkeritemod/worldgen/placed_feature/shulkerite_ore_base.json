@@ -1,0 +1,26 @@
+{
+  "feature": "shulkeritemod:shulkerite_ore",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 1
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": { "absolute": -5 },
+        "max_inclusive": { "absolute": 5 }
+      }
+    },
+    {
+      "type": "shulkeritemod:exact_end_city"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

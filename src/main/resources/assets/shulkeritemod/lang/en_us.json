@@ -1,0 +1,14 @@
+{
+  "itemGroup.shulkeritemod": "Shulkerite",
+  "block.shulkeritemod.shulkerite_ore": "Shulkerite Ore",
+  "item.shulkeritemod.raw_shulkerite": "Raw Shulkerite",
+  "item.shulkeritemod.crushed_shulkerite_crystal": "Crushed Shulkerite Crystal",
+
+  "shulkeritemod.configuration.title": "Shulkerite Mod Configs",
+  "shulkeritemod.configuration.section.shulkeritemod.common.toml": "Shulkerite Mod Configs",
+  "shulkeritemod.configuration.section.shulkeritemod.common.toml.title": "Shulkerite Mod Configs",
+  "shulkeritemod.configuration.items": "Item List",
+  "shulkeritemod.configuration.logDirtBlock": "Log Dirt Block",
+  "shulkeritemod.configuration.magicNumberIntroduction": "Magic Number Text",
+  "shulkeritemod.configuration.magicNumber": "Magic Number"
+}
