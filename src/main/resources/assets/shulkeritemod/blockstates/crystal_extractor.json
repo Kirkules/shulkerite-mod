@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "shulkeritemod:block/crystal_extractor" },
+    "facing=south": { "model": "shulkeritemod:block/crystal_extractor", "y": 180 },
+    "facing=east":  { "model": "shulkeritemod:block/crystal_extractor", "y": 90 },
+    "facing=west":  { "model": "shulkeritemod:block/crystal_extractor", "y": 270 }
+  }
+}

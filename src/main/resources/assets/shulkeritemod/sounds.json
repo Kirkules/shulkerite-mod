@@ -1,0 +1,14 @@
+{
+  "block.crystal_extractor.cranking": {
+    "sounds": [
+      {"name": "minecraft:entity.minecart.riding", "type": "event"}
+    ],
+    "subtitle": "subtitles.block.crystal_extractor.cranking"
+  },
+  "block.crystal_extractor.complete": {
+    "sounds": [
+      {"name": "minecraft:block.amethyst_block.chime", "type": "event"}
+    ],
+    "subtitle": "subtitles.block.crystal_extractor.complete"
+  }
+}

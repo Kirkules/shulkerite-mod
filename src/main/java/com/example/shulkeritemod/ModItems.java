@@ -20,10 +20,14 @@ public class ModItems {
             ITEMS.registerItem("shulkerite_ore", props -> new BlockItem(ModBlocks.SHULKERITE_ORE.get(), props));
 
     public static final DeferredItem<Item> RAW_SHULKERITE =
-            ITEMS.registerSimpleItem("raw_shulkerite", new Item.Properties());
+            ITEMS.registerSimpleItem("raw_shulkerite", Item.Properties::new);
 
     public static final DeferredItem<Item> CRUSHED_SHULKERITE_CRYSTAL =
-            ITEMS.registerSimpleItem("crushed_shulkerite_crystal", new Item.Properties());
+            ITEMS.registerSimpleItem("crushed_shulkerite_crystal", Item.Properties::new);
+
+    public static final DeferredItem<BlockItem> CRYSTAL_EXTRACTOR_ITEM =
+            ITEMS.registerItem("crystal_extractor",
+                    props -> new BlockItem(ModBlocks.CRYSTAL_EXTRACTOR.get(), props));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SHULKERITE_TAB =
             CREATIVE_MODE_TABS.register("shulkerite_tab", () -> CreativeModeTab.builder()
@@ -33,6 +37,7 @@ public class ModItems {
                         output.accept(SHULKERITE_ORE_ITEM.get());
                         output.accept(RAW_SHULKERITE.get());
                         output.accept(CRUSHED_SHULKERITE_CRYSTAL.get());
+                        output.accept(CRYSTAL_EXTRACTOR_ITEM.get());
                     })
                     .build());
 }

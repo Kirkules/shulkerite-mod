@@ -1,12 +1,16 @@
 package com.example.shulkeritemod;
 
-import net.minecraft.client.Minecraft;
+import com.example.shulkeritemod.client.CrystalExtractorBlockEntityRenderer;
+import com.example.shulkeritemod.client.CrystalExtractorRenderState;
+import com.example.shulkeritemod.client.screen.CrystalExtractorScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -24,8 +28,17 @@ public class ShulkeriteModClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        // Some client setup code
-        ShulkeriteMod.LOGGER.info("HELLO FROM CLIENT SETUP");
-        ShulkeriteMod.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+        ShulkeriteMod.LOGGER.info("Shulkerite client setup");
+    }
+
+    @SubscribeEvent
+    static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenuTypes.CRYSTAL_EXTRACTOR.get(), CrystalExtractorScreen::new);
+    }
+
+    @SubscribeEvent
+    static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.CRYSTAL_EXTRACTOR.get(),
+                CrystalExtractorBlockEntityRenderer::new);
     }
 }

@@ -1,0 +1,49 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "side": "minecraft:block/oak_log",
+    "end":  "minecraft:block/oak_log_top",
+    "particle": "minecraft:block/oak_log"
+  },
+  "elements": [
+    {
+      "comment": "shaft – 1.6u along z from north face (main body side)",
+      "from": [7, 7, 0],
+      "to":   [9, 9, 1.6],
+      "faces": {
+        "north": {"texture": "#end"},
+        "south": {"texture": "#end"},
+        "east":  {"texture": "#side"},
+        "west":  {"texture": "#side"},
+        "up":    {"texture": "#side"},
+        "down":  {"texture": "#side"}
+      }
+    },
+    {
+      "comment": "arm – 4.8u upward from shaft tip, centered at z=1.6",
+      "from": [7,  9,   0.6],
+      "to":   [9, 13.8, 2.6],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east":  {"texture": "#side"},
+        "west":  {"texture": "#side"},
+        "up":    {"texture": "#end"},
+        "down":  {"texture": "#end"}
+      }
+    },
+    {
+      "comment": "handle – 4.8u southward from arm top, parallel to shaft",
+      "from": [7, 12.8, 2.6],
+      "to":   [9, 14.8, 7.4],
+      "faces": {
+        "north": {"texture": "#end"},
+        "south": {"texture": "#end"},
+        "east":  {"texture": "#side"},
+        "west":  {"texture": "#side"},
+        "up":    {"texture": "#side"},
+        "down":  {"texture": "#side"}
+      }
+    }
+  ]
+}

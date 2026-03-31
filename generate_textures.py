@@ -213,4 +213,144 @@ assert len(crystal_pixels) == 256
 
 write_texture_rgba(f"{TEX}/item/crushed_shulkerite_crystal.png", crystal_pixels)
 
+# ─────────────────────────────────────────────────────────────────────────────
+#  CRYSTAL EXTRACTOR BLOCK TEXTURE  (main body)
+#  Dark metal casing with purple crystal windows.
+# ─────────────────────────────────────────────────────────────────────────────
+_K = ( 30,  28,  30)   # dark iron casing
+_L = ( 50,  48,  52)   # medium casing
+_M = ( 72,  70,  75)   # light casing / highlight
+_N = ( 18,  16,  20)   # very dark seam
+_X = (128,  35, 170)   # medium purple crystal
+_Y = (175,  70, 220)   # bright purple crystal
+_Z = ( 75,  15, 110)   # dark purple crystal
+
+_ext_grid = [
+    [_N, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _N],
+    [_K, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _K],
+    [_K, _L, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _L, _K],
+    [_K, _L, _N, _Z, _X, _Y, _X, _Z, _Z, _X, _Y, _X, _Z, _N, _L, _K],
+    [_K, _L, _N, _X, _Y, _X, _Z, _X, _X, _Z, _X, _Y, _X, _N, _L, _K],
+    [_K, _L, _N, _Y, _X, _Z, _X, _Y, _Y, _X, _Z, _X, _Y, _N, _L, _K],
+    [_K, _L, _N, _X, _Z, _X, _Y, _X, _X, _Y, _X, _Z, _X, _N, _L, _K],
+    [_K, _L, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _L, _K],
+    [_K, _L, _M, _M, _N, _L, _L, _L, _L, _L, _L, _N, _M, _M, _L, _K],
+    [_K, _L, _M, _K, _N, _L, _M, _L, _L, _M, _L, _N, _K, _M, _L, _K],
+    [_K, _L, _M, _K, _N, _L, _L, _L, _L, _L, _L, _N, _K, _M, _L, _K],
+    [_K, _L, _M, _M, _N, _L, _L, _L, _L, _L, _L, _N, _M, _M, _L, _K],
+    [_K, _L, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _N, _L, _K],
+    [_K, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _K],
+    [_K, _M, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _L, _M, _K],
+    [_N, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _K, _N],
+]
+_ext_pixels = [px for row in _ext_grid for px in row]
+assert len(_ext_pixels) == 256
+write_texture(f"{TEX}/block/crystal_extractor.png", _ext_pixels)
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  CRYSTAL EXTRACTOR CRANK BLOCK TEXTURE
+#  Iron handle/gear look in contrasting lighter metal.
+# ─────────────────────────────────────────────────────────────────────────────
+_CK = ( 90,  88,  92)   # base crank metal
+_CL = (120, 118, 124)   # lighter highlight
+_CM = ( 55,  53,  58)   # dark shadow
+_CN = ( 35,  33,  38)   # very dark
+
+_crank_grid = [
+    [_CN, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CN],
+    [_CM, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CM],
+    [_CM, _CK, _CL, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CL, _CK, _CM],
+    [_CM, _CK, _CM, _CL, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CL, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CL, _CK, _CM, _CM, _CM, _CM, _CK, _CL, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CK, _CL, _CK, _CK, _CK, _CK, _CL, _CK, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CM, _CK, _CL, _CL, _CL, _CL, _CK, _CM, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CM, _CK, _CL, _CN, _CN, _CL, _CK, _CM, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CM, _CK, _CL, _CN, _CN, _CL, _CK, _CM, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CM, _CK, _CL, _CL, _CL, _CL, _CK, _CM, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CK, _CL, _CK, _CK, _CK, _CK, _CL, _CK, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CK, _CL, _CK, _CM, _CM, _CM, _CM, _CK, _CL, _CK, _CM, _CK, _CM],
+    [_CM, _CK, _CM, _CL, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CL, _CM, _CK, _CM],
+    [_CM, _CK, _CL, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CL, _CK, _CM],
+    [_CM, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CK, _CM],
+    [_CN, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CM, _CN],
+]
+_crank_pixels = [px for row in _crank_grid for px in row]
+assert len(_crank_pixels) == 256
+write_texture(f"{TEX}/block/crystal_extractor_crank.png", _crank_pixels)
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  CRYSTAL EXTRACTOR GUI TEXTURE  (256×182: panel 176×166 + arrow strip below)
+#  Layout (all coords relative to top-left of image):
+#    Background panel:   0,0  → 176,166
+#    Input slot outline: 55,34 → 72,51   (16×16 interior)
+#    Output slot:       115,34 → 132,51
+#    Arrow (empty):      79,35 → 101,51  (22×16, source for progress blit)
+#    Arrow (filled):     79,166 → 101,182  (same graphic, below panel)
+# ─────────────────────────────────────────────────────────────────────────────
+GUI_W, GUI_H, GUI_TOTAL_H = 256, 166, 182
+
+BG   = (198, 198, 198)   # standard MC grey
+DARK = ( 85,  85,  85)   # slot dark border
+LT   = (255, 255, 255)   # slot light border
+SLOT = (139, 139, 139)   # slot interior
+
+def _gui_pixel(x, y):
+    # Slot helper: returns True if (x,y) is inside the 18×18 slot box at (ox,oy)
+    def in_slot(ox, oy):
+        return ox <= x <= ox+17 and oy <= y <= oy+17
+
+    def slot_color(ox, oy):
+        lx, ly = x - ox, y - oy
+        if lx == 0 or ly == 0:             return DARK  # top/left border
+        if lx == 17 or ly == 17:           return LT    # bottom/right border
+        return SLOT                                      # interior
+
+    # Input slot at (55,34), Output slot at (115,34)
+    for sx in (55, 115):
+        if in_slot(sx, 34): return slot_color(sx, 34)
+
+    # Player inventory (3 rows) and hotbar
+    for row in range(3):
+        for col in range(9):
+            if in_slot(8 + col * 18, 84 + row * 18): return slot_color(8 + col * 18, 84 + row * 18)
+    for col in range(9):
+        if in_slot(8 + col * 18, 142): return slot_color(8 + col * 18, 142)
+
+    # Arrow outline at (79,35) size 22×16
+    ax, ay, aw, ah = 79, 35, 22, 16
+    if ax <= x <= ax+aw-1 and ay <= y <= ay+ah-1:
+        lx, ly = x-ax, y-ay
+        # Simple right-pointing arrow shape
+        mid = ah // 2
+        if lx < aw - 6:                    # shaft
+            if abs(ly - mid) <= 3: return DARK
+        else:                               # arrowhead
+            if abs(ly - mid) <= (aw - 1 - lx): return DARK
+        return BG
+
+    return BG
+
+gui_pixels = [_gui_pixel(x, y) for y in range(GUI_H) for x in range(GUI_W)]
+
+# Arrow filled graphic (same shape) placed below panel (y = GUI_H to GUI_H+16)
+def _arrow_pixel(x, y):
+    ax, ay, aw, ah = 79, 0, 22, 16
+    if ax <= x <= ax+aw-1 and 0 <= y <= ah-1:
+        lx, ly = x-ax, y
+        mid = ah // 2
+        XP = (128, 35, 170)   # purple fill
+        if lx < aw - 6:
+            if abs(ly - mid) <= 3: return XP
+        else:
+            if abs(ly - mid) <= (aw - 1 - lx): return XP
+    return BG
+
+arrow_pixels = [_arrow_pixel(x, y) for y in range(16) for x in range(GUI_W)]
+gui_pixels += arrow_pixels
+
+assert len(gui_pixels) == GUI_W * GUI_TOTAL_H
+
+GUI_TEX = "src/main/resources/assets/shulkeritemod/textures/gui"
+write_texture(f"{GUI_TEX}/crystal_extractor.png", gui_pixels, width=GUI_W, height=GUI_TOTAL_H)
+
 print("Done.")

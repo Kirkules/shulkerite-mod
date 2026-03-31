@@ -3,6 +3,11 @@
   "block.shulkeritemod.shulkerite_ore": "Shulkerite Ore",
   "item.shulkeritemod.raw_shulkerite": "Raw Shulkerite",
   "item.shulkeritemod.crushed_shulkerite_crystal": "Crushed Shulkerite Crystal",
+  "block.shulkeritemod.crystal_extractor": "Crystal Extractor",
+  "item.shulkeritemod.crystal_extractor": "Crystal Extractor",
+  "container.shulkeritemod.crystal_extractor": "Crystal Extractor",
+  "subtitles.block.crystal_extractor.cranking": "Crystal Extractor cranking",
+  "subtitles.block.crystal_extractor.complete": "Crystal extracted",
 
   "shulkeritemod.configuration.title": "Shulkerite Mod Configs",
   "shulkeritemod.configuration.section.shulkeritemod.common.toml": "Shulkerite Mod Configs",

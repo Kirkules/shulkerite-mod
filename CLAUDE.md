@@ -12,32 +12,95 @@ A custom NeoForge mod adding **Shulkerite** — an End-dimension ore and materia
 - **Package:** `com.example.shulkeritemod`
 - **MC version:** 1.21.11 (NeoForge 21.11.38-beta)
 - **Java:** 21, ModDevGradle
-- **Full design spec:** `claude_interactions.md` in the repo root
-
-The mod adds an ore found only under End Cities, a processing chain (Raw Shulkerite → Crystal Extractor → Crushed Shulkerite Crystal), an upgrade template, and a full gear set (armor, sword, pickaxe, shovel, axe, hoe, bucket, splash potion).
 
 ---
 
-## Current Focus
+## Implementation Status
 
-**Completed:**
-- `ShulkeriteOreBlock` — block, world gen, loot table, creative tab
-- `RAW_SHULKERITE` item — registered, textured
-- Texture generator (`generate_textures.py`) — pure Python, no external deps, supports RGB and RGBA output
-
-**In progress / next up:**
-1. `CRUSHED_SHULKERITE_CRYSTAL` item — texture exists (`textures/item/crushed_shulkerite_crystal.png`), needs:
-   - Java registration in `ModItems.java`
-   - `models/item/crushed_shulkerite_crystal.json`
-   - `items/crushed_shulkerite_crystal.json`
-   - Entry in `en_us.json` and creative tab
-2. **Crystal Extractor** — 2-block structure (main body + crank), player-cranked, 100-tick process
-3. **Shulkerite Upgrade Template** — found in End City chests OR crafted
-4. Full gear chain (armor, sword, tools, bucket, potion)
+- [x] Shulkerite Ore block + world gen (spawns under End Cities)
+- [x] Raw Shulkerite item
+- [x] Crushed Shulkerite Crystal item
+- [x] Crystal Extractor block (2-block structure, crank mechanic, GUI, BER crank animation, sounds)
+- [ ] Shulkerite Upgrade Template item + crafting recipe + End City chest loot
+- [ ] Shulkerite gear — armor (helmet, chestplate, leggings, boots)
+- [ ] Shulkerite gear — sword, pickaxe, axe, shovel, hoe
+- [ ] Shulkerite Bucket
+- [ ] Shulk Splash Potion
+- [ ] Smithing table upgrade recipes (Netherite → Shulkerite, needs Template + Crystal)
+- [ ] Remaining textures (Upgrade Template, all gear, bucket, potion)
+- [ ] End City chest loot table injection
 
 ---
 
-## Tech Stack and Architecture
+## Full Design Spec
+
+### Shulkerite Ore
+
+- Spawns in **The End** only, under End Cities
+- **Guaranteed vein** within 3 blocks of the base of every End City
+- **0–2 additional veins** (each 50% chance) within 1 chunk of the city
+- Vein size: 5 blocks, targets `minecraft:end_stone`
+- **Normal mining:** drops Raw Shulkerite (Fortune-affected); **Silk Touch:** ore block
+- Drops 3–7 XP, requires diamond-tier pickaxe
+
+### Items
+
+- **Raw Shulkerite** — drops from ore, input for Crystal Extractor, ingredient in Upgrade Template recipe
+- **Crushed Shulkerite Crystal** — output of Crystal Extractor; smithing ingredient
+- **Shulkerite Upgrade Template** — End City chest loot (not yet); also craftable:
+  ```
+  D D D        D = Diamond ×7
+  D S D        S = Raw Shulkerite ×1
+  D E D        E = End Stone ×1
+  ```
+
+### Crystal Extractor (Block) — FULLY IMPLEMENTED
+
+2-block structure: **main body** (right-click to open GUI) + **crank block** (right-click to crank), placed to the player's right automatically. Breaking either removes both and drops contents.
+
+**Crank mechanic:** cranking continues while crosshair is on the crank block (server-side `player.pick()` check). Progress retained on stop. 100 ticks = 1 crystal.
+
+**GUI:** Input slot (Raw Shulkerite), Output slot (Crushed Shulkerite Crystal), progress arrow.
+
+**Animation:** BER (`CrystalExtractorBlockEntityRenderer`) renders the crank block with rotation via render-state pattern. Crank block has `RenderShape.INVISIBLE` so BER always owns its rendering.
+
+**Sounds:** rolling-minecart sound every 20 ticks + wood-hit every 8 ticks (random pitch) while cranking; chime on crystal completion.
+
+### Shulkerite Gear
+
+All Netherite armor/tool types upgraded via Smithing Table (Netherite + Upgrade Template + Crystal).
+
+| Stat | Netherite | Shulkerite |
+|---|---|---|
+| Armor (full set) | 20 | 22 |
+| Armor Toughness | 4 | 5 |
+| Sword attack damage | 8 | 10 |
+| Tool durability | ~2031 | ~3000 |
+| Armor durability | 481–592 | ~750–900 |
+
+**Armor:** Void damage immunity (any piece); Levitation immunity from Shulker Bullets (full set)
+
+**Sword:** Levitation IV for 2 s on hit
+
+**All tools:** Endermite Repellent (no aggro while held)
+
+**Pickaxe:** Vein Mine (ores + stone types); **Shovel:** Gravel Vein Mine; **Axe:** Tree Fell; **Hoe:** Leaf Clear
+
+### Shulkerite Bucket
+```
+_ S _        S = Shulker Shell, B = Iron Bucket, C = Crushed Shulkerite Crystal
+C B C
+_ C _
+```
+Extended reach: places water/lava at up to 20 blocks (vanilla ≈ 5).
+
+### Shulk Splash Potion
+
+Brewed: Crushed Shulkerite Crystal + Splash Water Bottle. On impact: teleports all mobs/dropped items within AoE to thrower's feet.
+
+---
+
+## Tech Stack
 
 | Layer | Detail |
 |---|---|
@@ -48,146 +111,106 @@ The mod adds an ore found only under End Cities, a processing chain (Raw Shulker
 | Java | 21 |
 | Data pack format | 1.21.4+ (singular `loot_table`, `items/` for item defs) |
 
-**Registration pattern:** `DeferredRegister` for blocks, items, creative tabs, and custom placement modifier types. All registers are wired in `ShulkeriteMod` constructor via `register(modEventBus)`.
+**Registration pattern:** `DeferredRegister` for blocks, items, creative tabs, block entity types, menu types, sound events, and placement modifiers. All wired in `ShulkeriteMod` constructor.
 
 ---
 
 ## Key Files
 
 ```
-ShulkeriteMod.java          — @Mod entry point; wires all DeferredRegisters
-ModBlocks.java              — Block registrations (DeferredBlock)
-ModItems.java               — Item registrations + creative tab
-ShulkeriteModClient.java    — Client-side setup (@Mod dist=CLIENT)
-Config.java                 — Common config (TOML)
+ShulkeriteMod.java                    — @Mod entry point; wires all DeferredRegisters
+ModBlocks.java                        — Block registrations
+ModItems.java                         — Item registrations + creative tab
+ModBlockEntityTypes.java              — BlockEntityType registrations
+ModMenuTypes.java                     — MenuType registrations
+ModSounds.java                        — SoundEvent registrations (SOUND_EVENTS DeferredRegister)
+ShulkeriteModClient.java              — Client: screen + BER registration
 
-block/ShulkeriteOreBlock.java           — Extends DropExperienceBlock
-worldgen/ModPlacementModifiers.java     — Registers custom placement modifier types
-worldgen/placement/NearEndCityPlacementModifier.java   — Passes if within ~5 chunks of an End City
-worldgen/placement/ExactEndCityPlacementModifier.java  — Passes at the exact End City footprint
+block/ShulkeriteOreBlock.java               — Extends DropExperienceBlock (3–7 XP)
+block/CrystalExtractorBlock.java            — BaseEntityBlock; places crank in setPlacedBy
+block/CrystalExtractorCrankBlock.java       — Plain Block; RenderShape.INVISIBLE; useWithoutItem starts cranking
+block/entity/CrystalExtractorBlockEntity.java — 2-slot container, 100-tick processing, sound, client sync
+menu/CrystalExtractorMenu.java              — AbstractContainerMenu (2 block slots + 36 player)
+client/screen/CrystalExtractorScreen.java   — GUI: background + progress arrow
+client/CrystalExtractorRenderState.java     — Render state (crank block, light, offset, axis, angle)
+client/CrystalExtractorBlockEntityRenderer.java — BER: renders rotating crank block via submitBlock
 
-generate_textures.py        — Generates all mod PNGs (run: python3 generate_textures.py)
-claude_interactions.md      — Full design document (stats, abilities, crafting, mechanics)
+worldgen/ModPlacementModifiers.java
+worldgen/placement/ExactEndCityPlacementModifier.java  — places ore at End City base ±3 Y
+worldgen/placement/NearEndCityPlacementModifier.java   — passes if End City within 1 chunk
+
+generate_textures.py   — stdlib-only PNG generator; run to rebuild all textures
+assets/shulkeritemod/sounds.json  — maps sound event IDs to vanilla sound refs
 ```
 
 ---
 
 ## Resource Hierarchy
 
-All paths are under `src/main/resources/`.
+All paths under `src/main/resources/`.
 
 ### Assets (`assets/shulkeritemod/`)
 
 ```
-blockstates/<block>.json
-    → model: "shulkeritemod:block/<block>"
-
-models/block/<block>.json
-    → parent: "minecraft:block/cube_all"
-    → textures.all: "shulkeritemod:block/<block>"
-
-models/item/<item>.json
-    → parent: "minecraft:item/generated"  (for flat items)
-    → textures.layer0: "shulkeritemod:item/<item>"
-
-items/<item>.json                         ← NeoForge 1.21.4+ format — REQUIRED
-    → { "model": { "type": "minecraft:model", "model": "shulkeritemod:item/<item>" } }
-
+blockstates/<block>.json        → model variants per facing
+models/block/<block>.json       → block geometry + texture refs
+models/item/<item>.json         → item geometry
+items/<item>.json               → 1.21.4+ item model dispatch (REQUIRED for all items)
 textures/block/<block>.png
 textures/item/<item>.png
-
+textures/gui/crystal_extractor.png  → 256×182: panel (176×166) + arrow strip (16px below)
+sounds.json                     → sound event → vanilla sound mappings
 lang/en_us.json
-    → "block.shulkeritemod.<block>": "Display Name"
-    → "item.shulkeritemod.<item>": "Display Name"
-    → "itemGroup.shulkeritemod": "Shulkerite"
 ```
 
-For **block items** the `items/<block>.json` can point directly to the block model:
+**`items/<item>.json` format:**
 ```json
-{ "model": { "type": "minecraft:model", "model": "shulkeritemod:block/<block>" } }
+{ "model": { "type": "minecraft:model", "model": "shulkeritemod:item/<item>" } }
 ```
 
 ### Data (`data/`)
 
 ```
 shulkeritemod/loot_table/blocks/<block>.json     ← singular "loot_table" (1.21.4+)
-shulkeritemod/worldgen/configured_feature/<name>.json
-shulkeritemod/worldgen/placed_feature/<name>.json
-shulkeritemod/neoforge/biome_modifier/<name>.json
-
-minecraft/tags/block/mineable/pickaxe.json       ← add shulkerite_ore here
-minecraft/tags/block/needs_diamond_tool.json     ← add shulkerite_ore here
+shulkeritemod/worldgen/configured_feature/shulkerite_ore.json
+shulkeritemod/worldgen/placed_feature/shulkerite_ore_base.json
+shulkeritemod/worldgen/placed_feature/shulkerite_ore.json
+shulkeritemod/neoforge/biome_modifier/add_shulkerite_ore.json
+data/minecraft/tags/block/mineable/pickaxe.json
+data/minecraft/tags/block/needs_diamond_tool.json
 ```
 
 ---
 
-## Known Issues and Current TODOs
+## NeoForge 1.21.11 API Notes
 
-### Fixed bugs (for reference)
-- **Loot table silk touch condition** — In MC 1.21.2+, enchantment checks in `match_tool`
-  must use `"predicates": { "minecraft:enchantments": [...] }` NOT bare `"enchantments": [...]`.
-  Bare format is silently ignored (empty predicate = always true → ore always dropped the block).
-
-### Outstanding TODOs
-- [ ] Register `CRUSHED_SHULKERITE_CRYSTAL` item + JSON assets + lang entry
-- [ ] Crystal Extractor block (2-block multiblock, custom right-click crank logic)
-- [ ] Shulkerite Upgrade Template item + End City chest loot injection + crafting recipe
-- [ ] Smithing table upgrade recipe: Raw + Template + Netherite → Shulkerite
-- [ ] Full armor set with `minecraft:enchantable` and ability hooks
-- [ ] Sword (Levitation IV on hit), tools (vein mine, tree fell, etc.)
-- [ ] Shulkerite Bucket (extended range fluid placement)
-- [ ] Shulk Splash Potion (AoE teleport to thrower)
-- [ ] Two crafting recipes still TBD: Shulkerite Bucket, Shulk Splash Potion
+- **`ResourceLocation` → `Identifier`** — `net.minecraft.resources.Identifier`; use `Identifier.fromNamespaceAndPath(ns, path)`.
+- **`DirectionProperty` removed** — use `EnumProperty<Direction>`; `BlockStateProperties.HORIZONTAL_FACING` returns `EnumProperty<Direction>`.
+- **`level.isClientSide`** is private — use `level.isClientSide()` (method call).
+- **`playerWillDestroy`** returns `BlockState` (not `void`); must `return super.playerWillDestroy(...)`.
+- **`createMenu` override** is 2-arg `(int id, Inventory playerInv)` — no `Player` parameter.
+- **Block registration:** `BLOCKS.registerBlock(name, props -> new MyBlock(props), BlockBehaviour.Properties.of()...)`.
+- **Item registration:** `ITEMS.registerItem(name, props -> ...)` or `ITEMS.registerSimpleItem(name, Item.Properties::new)` (Supplier, not instance).
+- **BlockEntityType:** `new BlockEntityType<>(MyBlockEntity::new, ModBlocks.MY_BLOCK.get())` — Builder removed.
+- **MenuType:** `new MenuType<>(MyMenu::new, FeatureFlags.DEFAULT_FLAGS)`.
+- **Screen registration:** `RegisterMenuScreensEvent` on mod bus (`@EventBusSubscriber(Dist.CLIENT)`).
+- **BER registration:** `EntityRenderersEvent.RegisterRenderers` → `event.registerBlockEntityRenderer(type, ctor)`.
+- **BER render-state pattern:** implement `createRenderState()`, `extractRenderState(BE, RS, partialTick, ...)`, `submit(RS, PoseStack, SubmitNodeCollector, CameraRenderState)`. Use `nodeCollector.submitBlock(poseStack, blockState, lightCoords, overlay, -1)` to render a block model.
+- **`@OnlyIn` annotation** — do NOT use; NeoForge 1.21.11 no longer strips members at runtime, triggers a warning. Client classes in client-only packages don't need it.
+- **Block entity serialization:** `loadAdditional(ValueInput)` / `saveAdditional(ValueOutput)` at `net.minecraft.world.level.storage` (vanilla, not NeoForge). `ContainerHelper.saveAllItems/loadAllItems` still works.
+- **GuiGraphics.blit:** requires `RenderPipelines.GUI_TEXTURED` as first arg + explicit texture dimensions at end: `blit(pipeline, texture, x, y, u, v, w, h, texW, texH)`.
+- **Sound registration:** `DeferredRegister<SoundEvent>` with `SoundEvent.createVariableRangeEvent(id)`. Define mappings in `assets/<modid>/sounds.json` using `"type": "event"` for vanilla sound refs.
+- **Player block reach:** `player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)`.
+- **`playerWillDestroy` vs `onRemove`:** use `playerWillDestroy` for inventory drops + multi-block cleanup; `onRemove` for redstone side-effects only.
+- **Loot table silk touch condition:** use `"predicates": { "minecraft:enchantments": [...] }` (bare `"enchantments"` is silently ignored since 1.21.2).
+- **Ore Y placement in The End:** derive from `start.getBoundingBox().minY() - (2–5)` — absolute Y values land in the void.
 
 ---
 
-## Design Choices
+## Finding Vanilla MC Textures
 
-### Ore generation
-Two placed features share one configured feature (`shulkeritemod:shulkerite_ore`):
-- `shulkerite_ore_base` — count=1, `exact_end_city` modifier (guaranteed spawn at city)
-- `shulkerite_ore` — count=2, rarity 1/2, `near_end_city` modifier (within ~5 chunks)
-
-Vein size=5, targets `minecraft:end_stone`, Y range −5 to +8 (relative to End surface).
-
-### Ore stats
-- Strength 4.5 / blast resistance 1200 (harder than obsidian to explode)
-- Requires diamond-tier tool, mineable by pickaxe
-- Drops 3–7 XP, Raw Shulkerite × (1 + Fortune bonus), or block with Silk Touch
-
-### Crystal Extractor
-- 2-block structure (like a bed): main body + crank block placed adjacent
-- Player right-clicks crank to start; stops when crosshair leaves crank block
-- 100 ticks (5 s) to process one Raw Shulkerite → Crushed Shulkerite Crystal
-
-### Gear stats (target)
-| Slot | Armor | Toughness | KBR | Durability |
-|---|---|---|---|---|
-| Full set | 22 total | 5 | 1.0 | ~750–900 each |
-| Sword | — | — | — | ~3000 |
-| Tools | — | — | — | ~3000 |
-
-Abilities: void damage immunity (any piece); Shulker Bullet levitation immunity (full set);
-sword applies Levitation IV for 2 s on hit; all tools repel endermites while held.
-Pickaxe vein-mines ores + stone types; Shovel vein-mines gravel; Axe fells connected logs;
-Hoe clears connected leaves.
-
-### Texture generation
-All textures are hand-authored pixel grids in `generate_textures.py` using pure Python
-(stdlib only — `struct`, `zlib`, `os`). Two output functions:
-- `write_texture()` — RGB PNG (opaque, used for block textures)
-- `write_texture_rgba()` — RGBA PNG (with transparency, used for item textures)
-
-`crushed_shulkerite_crystal.png` uses the exact pixel layout of vanilla `raw_copper.png`
-(decoded index grid hard-coded in the script) with palette remapped green→black, copper→purple.
-
-### Finding vanilla MC textures
-The Minecraft resource jar is at:
 ```
 build/moddev/artifacts/neoforge-21.11.38-beta-client-extra-aka-minecraft-resources.jar
 ```
-List contents:  `unzip -l <jar> | grep <name>`
-Extract a file: `unzip -p <jar> assets/minecraft/textures/item/raw_copper.png > /tmp/out.png`
-
-The jar contains all vanilla `assets/minecraft/textures/` (blocks, items, etc.) and
-`data/minecraft/` (loot tables, recipes, advancements, tags).
+List: `unzip -l <jar> | grep <name>`
+Extract: `unzip -p <jar> assets/minecraft/textures/item/raw_copper.png > /tmp/out.png`
