@@ -1,12 +1,12 @@
 package com.example.shulkeritemod.client;
 
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class CrystalExtractorRenderState extends BlockEntityRenderState {
-    /** Block state of the crank block, or null if absent. */
-    public @Nullable BlockState crankBlockState;
+    /** Moving-block render state for the crank, or null if the crank block is absent. */
+    public @Nullable MovingBlockRenderState crankMovingBlock;
     /** Combined light value at the crank position. */
     public int crankLightCoords;
     /** Offset from main block to crank block (always a unit axis vector). */

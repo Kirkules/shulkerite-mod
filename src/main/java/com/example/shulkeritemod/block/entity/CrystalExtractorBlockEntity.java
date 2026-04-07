@@ -7,6 +7,7 @@ import com.example.shulkeritemod.block.CrystalExtractorBlock;
 import com.example.shulkeritemod.menu.CrystalExtractorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -193,6 +194,11 @@ public class CrystalExtractorBlockEntity extends BaseContainerBlockEntity {
     }
 
     // ── Client sync ───────────────────────────────────────────────────────────
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
 
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
